@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Walk Out — AI Automated Billing Demo</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">06</div>
+      <div>
+        <h1>Just Walk Out <span class="accent-gold">AI Billing</span></h1>
+        <p class="subtitle">Computer Vision + Shelf Weight Sensor Fusion</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="currency-toggle" role="group" aria-label="Currency toggle">
+        <button id="btnUsd" class="curr-btn active" type="button">$ USD</button>
+        <button id="btnInr" class="curr-btn" type="button">₹ INR</button>
+      </div>
+      <a id="githubRepoLink" class="btn-outline" href="https://github.com/yuvaranjan/just-walk-out-ai-billing" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Shopper Entry Banner -->
+  <section class="session-bar">
+    <div class="session-pill">
+      <span class="pulse-dot"></span>
+      <span>Active Session: <strong id="shopperToken">JWO-4829</strong></span>
+    </div>
+    <div class="session-metrics">
+      <span>Store: <strong>#SKCET-GO-01</strong></span>
+      <span>Queue Time: <strong class="accent-teal">0.0s</strong></span>
+      <span>Dwell: <strong id="dwellTimer">00:00</strong></span>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="sim" role="tab" aria-selected="true">
+      <span class="tab-icon">🛒</span> Smart Store Simulator
+    </button>
+    <button class="tab-btn" data-tab="camera" role="tab" aria-selected="false">
+      <span class="tab-icon">📷</span> Live Camera AI
+    </button>
+    <button class="tab-btn" data-tab="how" role="tab" aria-selected="false">
+      <span class="tab-icon">🎬</span> How Amazon Go Works
+    </button>
+  </nav>
+
+  <main class="layout-grid">
+    <!-- Left / Primary Stage -->
+    <section class="primary-panel">
+      <!-- TAB 1: SMART STORE SIMULATOR -->
+      <div id="tab-sim" class="tab-content active">
+        <div class="panel-header">
+          <div>
+            <h2>Smart Shelf &amp; Sensor Fusion Simulator</h2>
+            <p class="muted">Pick or return items to watch Overhead Computer Vision + Shelf Load Cells update your virtual cart in real time.</p>
+          </div>
+          <button id="jumpToCamBtn" class="btn-teal-sm" type="button">Try Live Webcam AI →</button>
+        </div>
+
+        <div class="shelf-grid" id="shelfGrid"></div>
+
+        <!-- Edge Case Lab -->
+        <div class="edge-lab">
+          <div class="edge-header">
+            <span class="badge-gold">SENSOR FUSION LAB</span>
+            <h3>Why Cameras Alone Aren't Enough</h3>
+          </div>
+          <div class="edge-buttons">
+            <button id="btnEdgeOccluded" class="btn-edge" type="button">
+              <strong>Test: Occluded Camera</strong>
+              <span>Bag blocks view (CV 42%) → Weight shift (-410g) resolves item</span>
+            </button>
+            <button id="btnEdgeWrongShelf" class="btn-edge" type="button">
+              <strong>Test: Wrong-Shelf Put-Back</strong>
+              <span>Item placed on wrong shelf → CV tracks identity &amp; avoids mischarge</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE CAMERA AI -->
+      <div id="tab-camera" class="tab-content">
+        <div class="panel-header">
+          <div>
+            <h2>Live Browser Computer Vision (COCO-SSD)</h2>
+            <p class="muted">Hold a real bottle, phone, cup, book, or fruit in front of your camera for 1.2s to trigger sensor-fused checkout.</p>
+          </div>
+          <div class="cam-controls">
+            <button id="btnStartCam" class="btn-primary" type="button">Start Camera</button>
+            <button id="btnFlipCam" class="btn-outline" type="button" disabled>Flip</button>
+            <button id="btnSampleDetect" class="btn-outline" type="button">Simulate Frame</button>
+          </div>
+        </div>
+
+        <div class="camera-stage">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="overlayCanvas"></canvas>
+          <div id="camPlaceholder" class="cam-placeholder">
+            <div class="cam-icon-ring">📷</div>
+            <h3>Camera Standby</h3>
+            <p>Click <strong>Start Camera</strong> to run TensorFlow.js COCO-SSD locally in your browser (no video leaves your device).</p>
+            <p class="small-hint">Supported classroom props: Water Bottle, Cup, Smartphone, Book, Laptop, Apple, Banana, Backpack.</p>
+          </div>
+          <div id="modelStatus" class="model-status hidden">
+            <span class="spinner"></span>
+            <span id="modelStatusText">Loading COCO-SSD Neural Net...</span>
+          </div>
+        </div>
+
+        <!-- Sensor Fusion Telemetry Bar -->
+        <div class="fusion-telemetry">
+          <div class="telemetry-card">
+            <span class="tel-label">Overhead Vision</span>
+            <strong id="telVision" class="tel-val accent-cyan">—</strong>
+          </div>
+          <div class="telemetry-card">
+            <span class="tel-label">Shelf Load Cell</span>
+            <strong id="telWeight" class="tel-val accent-gold">—</strong>
+          </div>
+          <div class="telemetry-card">
+            <span class="tel-label">Fused Confidence</span>
+            <strong id="telFused" class="tel-val accent-teal">—</strong>
+          </div>
+        </div>
+
+        <div class="dwell-bar-wrap">
+          <div class="dwell-label">
+            <span>Dwell Lock (prevents duplicate scans):</span>
+            <strong id="dwellTargetName">Waiting for object...</strong>
+          </div>
+          <div class="progress-track">
+            <div id="dwellProgress" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HOW AMAZON GO WORKS -->
+      <div id="tab-how" class="tab-content">
+        <div class="panel-header">
+          <div>
+            <h2>How Amazon Go "Just Walk Out" Works</h2>
+            <p class="muted">4-stage AI architecture combining multi-angle computer vision, shelf weight sensors, and cloud virtual carts.</p>
+          </div>
+        </div>
+
+        <div class="video-wrap">
+          <video controls playsinline poster="assets/scene2_sensors.png" preload="metadata">
+            <source src="assets/just_walk_out_explainer.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <img src="assets/scene1_entry.png" alt="Entry Gate QR Scan" loading="lazy" />
+            <div class="arch-body">
+              <span class="step-pill">01 • ENTRY GATE</span>
+              <h4>QR Check-In &amp; Anonymous ID</h4>
+              <p>Scanning the app QR at the turnstile links your payment account to an anonymous 3D skeletal tracking token—no facial recognition required.</p>
+            </div>
+          </article>
+          <article class="arch-card">
+            <img src="assets/scene2_sensors.png" alt="Overhead Cameras and Shelf Weight Sensors" loading="lazy" />
+            <div class="arch-body">
+              <span class="step-pill">02 • SENSOR FUSION</span>
+              <h4>Overhead CV + Load Cells</h4>
+              <p>Ceiling cameras track pose and hand trajectories while shelf load cells measure exact gram-level weight deltas to disambiguate crowded aisles.</p>
+            </div>
+          </article>
+          <article class="arch-card">
+            <img src="assets/scene3_cart.png" alt="Cloud Virtual Cart" loading="lazy" />
+            <div class="arch-body">
+              <span class="step-pill">03 • VIRTUAL CART</span>
+              <h4>Pick-Up &amp; Put-Back State</h4>
+              <p>Action-recognition models distinguish taking an item from returning it—even if placed on a neighboring shelf—updating your cloud cart instantly.</p>
+            </div>
+          </article>
+          <article class="arch-card">
+            <img src="assets/scene4_walkout.png" alt="Just Walk Out Automatic Receipt" loading="lazy" />
+            <div class="arch-body">
+              <span class="step-pill">04 • WALK OUT</span>
+              <h4>Zero-Queue Digital Receipt</h4>
+              <p>Crossing the exit gate closes the session and charges your linked payment method, delivering an itemized receipt with zero cashier bottleneck.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Virtual Cart + Live AI Log -->
+    <aside class="sidebar-panel">
+      <div class="cart-card">
+        <div class="cart-header">
+          <h3>Virtual Cart <span id="cartCount" class="count-badge">0</span></h3>
+          <button id="btnClearCart" class="btn-text" type="button">Reset</button>
+        </div>
+
+        <div id="cartItems" class="cart-items">
+          <div class="empty-cart">
+            <span>🛍️</span>
+            <p>Your virtual cart is empty.<br/>Pick an item from a shelf or show one to the camera.</p>
+          </div>
+        </div>
+
+        <div class="cart-summary">
+          <div class="sum-row"><span>Subtotal</span><span id="subtotalVal">$0.00</span></div>
+          <div class="sum-row"><span>Est. Tax (5%)</span><span id="taxVal">$0.00</span></div>
+          <div class="sum-row total"><span>Total</span><span id="totalVal">$0.00</span></div>
+          <button id="btnWalkOut" class="btn-walkout" type="button" disabled>
+            Walk Out Exit Gate →
+          </button>
+        </div>
+      </div>
+
+      <div class="log-card">
+        <div class="log-header">
+          <h3>AI Sensor Fusion Log</h3>
+          <span class="live-tag">LIVE</span>
+        </div>
+        <ul id="telemetryLog" class="telemetry-log">
+          <li><span class="log-time">00:00</span> <span class="log-tag info">GATE</span> Shopper token JWO-4829 entered store.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Digital Receipt Modal -->
+  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="modal-backdrop"></div>
+    <div class="receipt-sheet">
+      <div class="receipt-check">✓</div>
+      <h2 id="receiptTitle">Just Walk Out — Digital Receipt</h2>
+      <p class="receipt-sub">Billed automatically upon exiting Gate #02</p>
+
+      <div class="receipt-meta">
+        <div><span>Shopper ID</span><strong id="recToken">JWO-4829</strong></div>
+        <div><span>Time in Store</span><strong id="recDwell">00:42</strong></div>
+        <div><span>Queue Wait</span><strong class="accent-teal">0.0 sec</strong></div>
+        <div><span>Date</span><strong id="recDate">—</strong></div>
+      </div>
+
+      <div id="receiptItems" class="receipt-items"></div>
+
+      <div class="receipt-totals">
+        <div><span>Subtotal</span><span id="recSub">$0.00</span></div>
+        <div><span>Tax (5%)</span><span id="recTax">$0.00</span></div>
+        <div class="rec-grand"><span>Total Charged</span><span id="recTotal">$0.00</span></div>
+      </div>
+
+      <div class="receipt-actions">
+        <button id="btnPrintReceipt" class="btn-outline-dark" type="button">Print / Save PDF</button>
+        <button id="btnNewTrip" class="btn-primary" type="button">Start New Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
